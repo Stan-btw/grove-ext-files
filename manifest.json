@@ -1,0 +1,80 @@
+{
+  "schema_version": 2,
+  "id": "files",
+  "name": "Files",
+  "description": "Fast native-feeling Finder-style file manager with Miller columns, tags, SSH, quick actions, and AI tools",
+  "version": "1.0.0",
+  "sdk_version": "^1.0.0",
+  "author": {
+    "name": "Stan",
+    "url": "https://github.com/Stan-btw"
+  },
+  "repository": "https://github.com/Stan-btw/grove-ext-files",
+  "category": "utilities",
+  "icon": {
+    "lucide": "FolderOpen",
+    "sfSymbol": "folder",
+    "emoji": "📁"
+  },
+  "runtime": "host-esm",
+  "entry": "dist/entry.js",
+  "keywords": [
+    "files",
+    "finder",
+    "explorer",
+    "folders",
+    "ssh",
+    "tags",
+    "quick-actions"
+  ],
+  "capabilities": [
+    "spawn_windows",
+    "dashboard_tab",
+    "register_agent_tools",
+    "read_files",
+    "write_files",
+    "storage"
+  ],
+  "dashboard": {
+    "section": "utilities",
+    "label": "Files",
+    "order": 10,
+    "embedded": true,
+    "popoutWindowId": "files"
+  },
+  "launcher": {
+    "commands": [
+      {
+        "id": "open-files",
+        "title": "Files",
+        "subtitle": "Finder-style file manager with Miller columns & quick actions",
+        "keywords": [
+          "files",
+          "finder",
+          "explorer",
+          "folders",
+          "ssh"
+        ],
+        "icon": {
+          "emoji": "📁"
+        },
+        "action": {
+          "type": "open_window",
+          "windowId": "files"
+        }
+      }
+    ]
+  },
+  "windows": [
+    {
+      "id": "files",
+      "label": "Files",
+      "width": 1180,
+      "height": 760,
+      "singleInstance": true
+    }
+  ],
+  "backend": {
+    "type": "none"
+  }
+}
