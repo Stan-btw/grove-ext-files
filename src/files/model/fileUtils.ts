@@ -1,4 +1,5 @@
-const formatI18nDateTime = (ts: number | string | Date, _o?: any) => new Date(ts).toLocaleString();
+const formatI18nDateTime = (ts: number | string | Date, opts?: Intl.DateTimeFormatOptions) =>
+  new Date(ts).toLocaleString(undefined, opts);
 import type {
   FilesEntry,
   FilesSortDir,

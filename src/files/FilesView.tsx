@@ -35,8 +35,8 @@ import { resolveActionLabel } from './model/contextMenuRegistry';
 import { useFilesState } from './hooks/useFilesState';
 import { useFilesTags } from './hooks/useFilesTags';
 import { useFilesSmartSearch } from './hooks/useFilesSmartSearch';
+import { useI18n } from '@grove/ui';
 import { useFileContextActions } from './hooks/useFileContextActions';
-const t = (k: string, _p?: any) => k;
 import { FilesSidebar } from './components/FilesSidebar';
 import { FilesToolbar } from './components/FilesToolbar';
 import { FilesAddressBar } from './components/FilesAddressBar';
@@ -61,13 +61,17 @@ interface CreatePromptState {
   value: string;
 }
 
-const SMART_FOLDER_LABELS: Record<FilesSmartFolderKind, string> = {
-  recent: t('files.smartFolders.recent'),
-  images: t('files.smartFolders.images'),
-  large: t('files.smartFolders.large'),
-};
-
 export function FilesView({ initialPath, standalone = false }: FilesViewProps) {
+  const { t } = useI18n();
+  const translateSmart = (key: string, fallback: string) => {
+    const val = t(key);
+    return val && val !== key ? val : fallback;
+  };
+  const smartFolderLabels: Record<FilesSmartFolderKind, string> = {
+    recent: translateSmart('files.smartFolders.recent', 'Récents (7 jours)'),
+    images: translateSmart('files.smartFolders.images', 'Images'),
+    large: translateSmart('files.smartFolders.large', 'Gros fichiers (> 50 Mo)'),
+  };
   const state = useFilesState(initialPath);
   const tagsState = useFilesTags({
     onPatchEntryTags: state.patchEntryTags,
@@ -141,7 +145,7 @@ export function FilesView({ initialPath, standalone = false }: FilesViewProps) {
     if (smartState.activeSmartFolder) {
       return {
         kind: 'smart',
-        label: SMART_FOLDER_LABELS[smartState.activeSmartFolder],
+        label: smartFolderLabels[smartState.activeSmartFolder],
         entries: filterAndSortEntries(smartState.smartResults, {
           query: state.searchQuery,
           showHidden: state.showHidden,

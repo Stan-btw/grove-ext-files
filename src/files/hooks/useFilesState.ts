@@ -93,6 +93,7 @@ export function useFilesState(initialPath?: string) {
   const loadDir = useCallback(
     async (dirPath: string) => {
       const norm = normalizePath(dirPath);
+      if (!norm.startsWith('/') && !isSshPath(norm)) return;
       if (!window.grove?.files?.listDir) return;
       setLoadingDirs((prev) => ({ ...prev, [norm]: true }));
       try {
@@ -122,7 +123,16 @@ export function useFilesState(initialPath?: string) {
         setHomePath(resolvedHome);
         setLocations(locs);
         setDiskInfo(disk);
-        const startPath = initialPath ? normalizePath(initialPath) : resolvedHome;
+        const rawInitial = initialPath?.trim() ?? '';
+        const expandedInitial =
+          rawInitial === '~'
+            ? resolvedHome
+            : rawInitial.startsWith('~/')
+              ? `${resolvedHome}/${rawInitial.slice(2)}`
+              : rawInitial && !rawInitial.startsWith('/') && !isSshPath(rawInitial)
+                ? `${resolvedHome}/${rawInitial}`
+                : rawInitial;
+        const startPath = expandedInitial ? normalizePath(expandedInitial) : resolvedHome;
         const rootAnchor = isPathInside(startPath, resolvedHome) ? resolvedHome : startPath;
         const firstTab = makeTab(rootAnchor, startPath);
         setTabs([firstTab]);
