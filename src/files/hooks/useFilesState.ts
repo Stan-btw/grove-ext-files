@@ -779,6 +779,57 @@ export function useFilesState(initialPath?: string) {
     [refreshDirs, flashStatus]
   );
 
+  const downloadSshEntries = useCallback(
+    async (entries: FilesEntry[], opts?: { chooseFolder?: boolean }) => {
+      const sshEntries = entries.filter((e) => isSshPath(e.path));
+      if (sshEntries.length === 0) return;
+      if (!window.grove?.files?.sshDownload) {
+        flashStatus('Téléchargement SSH indisponible.');
+        return;
+      }
+      try {
+        let targetDir: string | null = null;
+        if (opts?.chooseFolder) {
+          if (!window.grove?.files?.pickFolder) {
+            flashStatus('Sélection de dossier indisponible.');
+            return;
+          }
+          const defaultDownloads = homePath ? `${normalizePath(homePath)}/Downloads` : null;
+          const picked = await window.grove.files.pickFolder(defaultDownloads);
+          if (!picked) return;
+          targetDir = picked;
+        }
+
+        flashStatus(
+          sshEntries.length === 1
+            ? `Téléchargement de « ${sshEntries[0].name} »…`
+            : `Téléchargement de ${sshEntries.length} éléments…`
+        );
+
+        const downloaded = await window.grove.files.sshDownload(
+          sshEntries.map((e) => e.path),
+          targetDir
+        );
+
+        const destFolder =
+          targetDir ?? (homePath ? `${normalizePath(homePath)}/Downloads` : null);
+        if (destFolder && rawEntriesByDir[normalizePath(destFolder)] !== undefined) {
+          await loadDir(destFolder);
+        }
+
+        const destLabel = targetDir ? baseName(targetDir) : 'Téléchargements';
+        if (downloaded.length === 1) {
+          flashStatus(`« ${downloaded[0].name} » téléchargé dans ${destLabel}`);
+        } else {
+          flashStatus(`${downloaded.length} éléments téléchargés dans ${destLabel}`);
+        }
+      } catch (err) {
+        flashStatus(`Téléchargement SSH impossible : ${String(err)}`);
+      }
+    },
+    [flashStatus, homePath, loadDir, rawEntriesByDir]
+  );
+
   const trashEntries = useCallback(
     async (entries: FilesEntry[]) => {
       if (entries.length === 0) return;
@@ -947,6 +998,7 @@ export function useFilesState(initialPath?: string) {
     copyEntriesTo,
     trashEntry,
     trashEntries,
+    downloadSshEntries,
     compressEntries,
     extractArchiveEntry,
     batchRenameEntries,

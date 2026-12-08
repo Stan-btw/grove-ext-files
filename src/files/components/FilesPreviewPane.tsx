@@ -196,7 +196,7 @@ export function FilesPreviewPane({
             <span>Anansi</span>
           </button>
         )}
-        {onDownload && !entry.isDirectory && (
+        {onDownload && (
           <button
             type="button"
             onClick={() => onDownload(entry)}

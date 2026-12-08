@@ -14,6 +14,7 @@ import {
   Layers,
   Pencil,
   RefreshCw,
+  Save,
   Scissors,
   Send,
   Sparkles,
@@ -61,6 +62,7 @@ interface FilesContextMenuProps {
   onOpenWith?: (entry: FilesEntry) => void;
   onQuickLook: (entry: FilesEntry) => void;
   onDownload?: (entry: FilesEntry) => void;
+  onDownloadTo?: (entry: FilesEntry) => void;
   onUpload?: (dirPath: string) => void;
   onUploadFolder?: (dirPath: string) => void;
   onOpenInAnansi?: (entry: FilesEntry) => void;
@@ -100,6 +102,7 @@ function buildFilesContextMenuEntries(
     onOpenWith,
     onQuickLook,
     onDownload,
+    onDownloadTo,
     onUpload,
     onUploadFolder,
     onOpenInAnansi,
@@ -314,12 +317,20 @@ function buildFilesContextMenuEntries(
     }
   );
 
-  if (!entry.isDirectory && onDownload) {
+  if (onDownload) {
     entries.push({
       type: 'item',
-      label: 'Télécharger',
+      label: selectedCount > 1 ? `Télécharger (${selectedCount})` : 'Télécharger',
       icon: <Download size={13} className="shrink-0" />,
       onSelect: () => onDownload(entry),
+    });
+  }
+  if (onDownloadTo) {
+    entries.push({
+      type: 'item',
+      label: selectedCount > 1 ? `Télécharger (${selectedCount}) dans…` : 'Télécharger dans…',
+      icon: <Save size={13} className="shrink-0" />,
+      onSelect: () => onDownloadTo(entry),
     });
   }
 

@@ -27,6 +27,7 @@ import {
   baseName,
   filterAndSortEntries,
   formatBytes,
+  isSshPath,
   normalizePath,
   parentPath,
 } from './model/fileUtils';
@@ -426,6 +427,11 @@ export function FilesView({ initialPath, standalone = false }: FilesViewProps) {
     }
     return [contextMenu.entry];
   }, [contextMenu, selectedEntries, selectedPathSet]);
+
+  const isSshMenuSelection = useMemo(
+    () => menuTargetEntries.length > 0 && menuTargetEntries.every((e) => isSshPath(e.path)),
+    [menuTargetEntries]
+  );
 
   const menuActionContext = useMemo<FileContextActionContext | undefined>(() => {
     if (!contextMenu) return undefined;
@@ -1174,6 +1180,11 @@ export function FilesView({ initialPath, standalone = false }: FilesViewProps) {
                 }
                 onOpen={handleOpenEntry}
                 onQuickLook={handleQuickLook}
+                onDownload={
+                  effectiveSelectedEntry && isSshPath(effectiveSelectedEntry.path)
+                    ? (entry) => void state.downloadSshEntries([entry])
+                    : undefined
+                }
                 onOpenInTerminal={(entry) => handleOpenInTerminal(entry)}
                 onShowInFinder={(entry) => handleShowInFinder(entry.path)}
                 onCopyPath={(p) => void state.copyPathToClipboard(p)}
@@ -1275,6 +1286,14 @@ export function FilesView({ initialPath, standalone = false }: FilesViewProps) {
         onOpen={handleOpenEntry}
         onOpenWith={handleOpenWith}
         onQuickLook={handleQuickLook}
+        onDownload={
+          isSshMenuSelection ? () => void state.downloadSshEntries(menuTargetEntries) : undefined
+        }
+        onDownloadTo={
+          isSshMenuSelection
+            ? () => void state.downloadSshEntries(menuTargetEntries, { chooseFolder: true })
+            : undefined
+        }
         onOpenInTerminal={(dir) => handleOpenInTerminal(dir)}
         onShowInFinder={handleShowInFinder}
         onRename={(entry) => state.setRenamingPath(entry.path)}
